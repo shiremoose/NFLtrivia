@@ -13,7 +13,6 @@
       --turf-dark: #15803d;
       --gold: #f59e0b;
       --blue: #38bdf8;
-      --rose: #fb7185;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --border: rgba(255, 255, 255, 0.1);
@@ -348,7 +347,6 @@
     </div>
 
     <div class="grid-main">
-      <!-- Available Players -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">Draft Board (Prompt-Filtered)</div>
@@ -357,7 +355,6 @@
         <div class="player-list" id="player-list"></div>
       </div>
 
-      <!-- Lineups -->
       <div class="rosters-col">
         <div class="card">
           <div class="card-header">
@@ -395,7 +392,6 @@
   </div>
 
   <script>
-    // Required positional draft order: QB, RB1, RB2, WR1, WR2, TE, FLEX (RB/WR/TE)
     const POSITION_ORDER = [
       { key: "QB", label: "QB", allowedPos: ["QB"] },
       { key: "RB1", label: "RB1", allowedPos: ["RB"] },
@@ -407,7 +403,6 @@
     ];
 
     const PLAYERS = [
-      // QBs
       { id: 1, name: "Josh Allen", pos: "QB", team: "BUF", div: "AFC East", conf: "AFC", traits: ["rush_qb", "first_round", "mvp_caliber"], labels: ["Rushing QB", "1st Rounder", "MVP Tier"], ppr: { 2025: 382.4, 2024: 389.6, 2023: 392.6 } },
       { id: 2, name: "Lamar Jackson", pos: "QB", team: "BAL", div: "AFC North", conf: "AFC", traits: ["rush_qb", "first_round", "mvp_caliber"], labels: ["Rushing QB", "1st Rounder", "MVP Tier"], ppr: { 2025: 368.2, 2024: 434.4, 2023: 331.2 } },
       { id: 3, name: "Joe Burrow", pos: "QB", team: "CIN", div: "AFC North", conf: "AFC", traits: ["first_round", "pocket_passer"], labels: ["1st Rounder", "Pass-First"], ppr: { 2025: 344.0, 2024: 372.8, 2023: 158.4 } },
@@ -417,7 +412,6 @@
       { id: 7, name: "Jared Goff", pos: "QB", team: "DET", div: "NFC North", conf: "NFC", traits: ["first_round", "pocket_passer"], labels: ["1st Rounder", "Pass-First"], ppr: { 2025: 296.4, 2024: 308.1, 2023: 281.0 } },
       { id: 8, name: "Jayden Daniels", pos: "QB", team: "WAS", div: "NFC East", conf: "NFC", traits: ["rush_qb", "first_round"], labels: ["Rushing QB", "1st Rounder"], ppr: { 2025: 351.0, 2024: 338.9, 2023: 0.0 } },
 
-      // RBs
       { id: 9, name: "Jahmyr Gibbs", pos: "RB", team: "DET", div: "NFC North", conf: "NFC", traits: ["first_round", "receiving_back"], labels: ["1st Rounder", "Pass-Catching RB"], ppr: { 2025: 342.8, 2024: 310.9, 2023: 242.1 } },
       { id: 10, name: "Saquon Barkley", pos: "RB", team: "PHI", div: "NFC East", conf: "NFC", traits: ["first_round", "workhorse"], labels: ["1st Rounder", "Workhorse"], ppr: { 2025: 298.4, 2024: 355.3, 2023: 222.5 } },
       { id: 11, name: "Christian McCaffrey", pos: "RB", team: "SF", div: "NFC West", conf: "NFC", traits: ["first_round", "receiving_back", "workhorse"], labels: ["1st Rounder", "Pass-Catching RB", "Workhorse"], ppr: { 2025: 274.6, 2024: 56.2, 2023: 391.3 } },
@@ -428,7 +422,6 @@
       { id: 16, name: "Kyren Williams", pos: "RB", team: "LAR", div: "NFC West", conf: "NFC", traits: ["day_three_pick", "workhorse"], labels: ["Day 3 Pick", "Workhorse"], ppr: { 2025: 267.0, 2024: 279.8, 2023: 249.5 } },
       { id: 17, name: "James Cook", pos: "RB", team: "BUF", div: "AFC East", conf: "AFC", traits: ["day_two_pick", "workhorse"], labels: ["Day 2 Pick", "Workhorse"], ppr: { 2025: 261.4, 2024: 251.9, 2023: 205.6 } },
 
-      // WRs
       { id: 18, name: "Ja'Marr Chase", pos: "WR", team: "CIN", div: "AFC North", conf: "AFC", traits: ["first_round", "alpha_wr"], labels: ["1st Rounder", "Alpha WR1"], ppr: { 2025: 356.7, 2024: 403.0, 2023: 262.7 } },
       { id: 19, name: "CeeDee Lamb", pos: "WR", team: "DAL", div: "NFC East", conf: "NFC", traits: ["first_round", "alpha_wr"], labels: ["1st Rounder", "Alpha WR1"], ppr: { 2025: 312.4, 2024: 295.4, 2023: 403.2 } },
       { id: 20, name: "Amon-Ra St. Brown", pos: "WR", team: "DET", div: "NFC North", conf: "NFC", traits: ["day_three_pick", "alpha_wr", "slot_ace"], labels: ["Day 3 Pick", "Alpha WR1", "High-Volume PPR"], ppr: { 2025: 328.9, 2024: 345.3, 2023: 330.9 } },
@@ -439,7 +432,6 @@
       { id: 25, name: "Nico Collins", pos: "WR", team: "HOU", div: "AFC South", conf: "AFC", traits: ["day_two_pick", "alpha_wr"], labels: ["Day 2 Pick", "Alpha WR1"], ppr: { 2025: 279.3, 2024: 214.6, 2023: 212.8 } },
       { id: 26, name: "Malik Nabers", pos: "WR", team: "NYG", div: "NFC East", conf: "NFC", traits: ["first_round", "slot_ace"], labels: ["1st Rounder", "High-Volume PPR"], ppr: { 2025: 294.1, 2024: 256.7, 2023: 0.0 } },
 
-      // TEs
       { id: 27, name: "Brock Bowers", pos: "TE", team: "LV", div: "AFC West", conf: "AFC", traits: ["first_round", "slot_ace"], labels: ["1st Rounder", "High-Volume PPR"], ppr: { 2025: 276.8, 2024: 262.7, 2023: 0.0 } },
       { id: 28, name: "Trey McBride", pos: "TE", team: "ARI", div: "NFC West", conf: "NFC", traits: ["day_two_pick", "slot_ace"], labels: ["Day 2 Pick", "High-Volume PPR"], ppr: { 2025: 258.4, 2024: 246.1, 2023: 178.5 } },
       { id: 29, name: "Sam LaPorta", pos: "TE", team: "DET", div: "NFC North", conf: "NFC", traits: ["day_two_pick"], labels: ["Day 2 Pick"], ppr: { 2025: 204.2, 2024: 185.6, 2023: 239.3 } },
@@ -460,7 +452,7 @@
     ];
 
     let selectedYear = "2025";
-    let roundIndex = 0; // 0..6 corresponding to POSITION_ORDER
+    let roundIndex = 0;
     let draftedIds = new Set();
     let userRoster = Array(POSITION_ORDER.length).fill(null);
     let cpuRoster = Array(POSITION_ORDER.length).fill(null);
@@ -471,7 +463,6 @@
     seasonSelect.addEventListener("change", () => initDraft());
 
     function pickPromptForRound(slotConfig, availablePlayers) {
-      // Choose a prompt that has at least 2 valid candidates for this slot when possible
       const shuffled = [...PROMPT_POOL].sort(() => Math.random() - 0.5);
       for (const pr of shuffled) {
         const matches = availablePlayers.filter(p => slotConfig.allowedPos.includes(p.pos) && pr.check(p));
@@ -495,7 +486,6 @@
       document.getElementById("year-display").textContent = `${selectedYear} PPR`;
       document.getElementById("result-banner").classList.remove("show");
 
-      // Generate one prompt per round (used for the positional slot in order)
       currentPrompts = POSITION_ORDER.map(slot => {
         const basePool = PLAYERS.filter(p => slot.allowedPos.includes(p.pos));
         return pickPromptForRound(slot, basePool);
@@ -516,11 +506,9 @@
       const player = PLAYERS.find(p => p.id === playerId);
       if (!player || !isPlayerEligibleForCurrentRound(player)) return;
 
-      // User takes current positional slot
       userRoster[roundIndex] = player;
       draftedIds.add(player.id);
 
-      // CPU also drafts for the same positional slot using the same prompt
       const slot = POSITION_ORDER[roundIndex];
       const prompt = currentPrompts[roundIndex];
       const cpuCandidates = PLAYERS
