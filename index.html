@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gridiron Prompt Draft — NFL PPR Lineup Challenge</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --panel-bg: #121a2d;
+      --panel-elevated: #1a2540;
+      --turf: #16a34a;
+      --turf-dark: #15803d;
+      --gold: #f59e0b;
+      --blue: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg-dark) 68%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+
+    .brand-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    select, button {
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    select {
+      background: var(--panel-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .btn-start {
+      background: var(--turf);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+    }
+
+    .btn-start:hover {
+      background: var(--turf-dark);
+    }
+
+    .prompt-card {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(245, 158, 11, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .prompt-slot {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .prompt-rule {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .prompt-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .player-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      gap: 12px;
+    }
+
+    .player-row.ineligible {
+      opacity: 0.45;
+    }
+
+    .player-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pos-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--blue);
+      min-width: 38px;
+      text-align: center;
+    }
+
+    .player-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .player-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .tag-chip {
+      display: inline-block;
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-top: 4px;
+      margin-right: 4px;
+    }
+
+    .draft-btn {
+      background: var(--turf);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .draft-btn:hover:not(:disabled) {
+      background: var(--turf-dark);
+    }
+
+    .draft-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .rosters-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .slot-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      gap: 8px;
+    }
+
+    .slot-item.active-slot {
+      border-color: var(--gold);
+      border-style: solid;
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .slot-item.filled {
+      border-style: solid;
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(22, 163, 74, 0.1);
+    }
+
+    .points-badge {
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .total-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 1.02rem;
+    }
+
+    .result-banner {
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.2), rgba(56, 189, 248, 0.15));
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .result-banner.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <div class="brand-tag">Positional Order · Prompt Matching · Full PPR</div>
+        <h1>Gridiron Prompt Draft</h1>
+      </div>
+
+      <div class="controls">
+        <label for="season-select" style="font-size: 0.85rem; color: var(--text-muted);">Season Year:</label>
+        <select id="season-select">
+          <option value="2025">2025 Season</option>
+          <option value="2024">2024 Season</option>
+          <option value="2023">2023 Season</option>
+        </select>
+        <button class="btn-start" onclick="initDraft()">New Draft</button>
+      </div>
+    </header>
+
+    <div class="prompt-card" id="prompt-card">
+      <div>
+        <div class="prompt-slot" id="prompt-slot-label">Round 1 of 7 · Slot: QB</div>
+        <div class="prompt-rule" id="prompt-rule-text">Loading prompt...</div>
+        <div class="prompt-sub" id="prompt-sub-text">Pick an eligible player for this slot who matches the prompt.</div>
+      </div>
+      <div style="text-align: right;">
+        <div class="prompt-slot">Scoring Year</div>
+        <div style="font-weight: 800; font-size: 1.05rem;" id="year-display">2025 PPR</div>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Draft Board (Prompt-Filtered)</div>
+          <span style="font-size: 0.8rem; color: var(--text-muted);" id="match-count"></span>
+        </div>
+        <div class="player-list" id="player-list"></div>
+      </div>
+
+      <div class="rosters-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Your Lineup (7 Slots)</div>
+            <span class="points-badge" id="user-total">0.0 PTS</span>
+          </div>
+          <div class="slot-list" id="user-roster"></div>
+          <div class="total-box">
+            <span>Total PPR Points</span>
+            <span class="points-badge" id="user-total-bottom">0.0 PTS</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">CPU Rival Lineup (7 Slots)</div>
+            <span class="points-badge" id="cpu-total">0.0 PTS</span>
+          </div>
+          <div class="slot-list" id="cpu-roster"></div>
+          <div class="total-box">
+            <span>CPU Total PPR Points</span>
+            <span class="points-badge" id="cpu-total-bottom">0.0 PTS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-banner" id="result-banner">
+      <div>
+        <div style="font-size: 1.25rem; font-weight: 900;" id="winner-headline">Draft Complete!</div>
+        <div style="color: var(--text-muted); margin-top: 4px;" id="winner-detail"></div>
+      </div>
+      <button class="btn-start" onclick="initDraft()">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const POSITION_ORDER = [
+      { key: "QB", label: "QB", allowedPos: ["QB"] },
+      { key: "RB1", label: "RB1", allowedPos: ["RB"] },
+      { key: "RB2", label: "RB2", allowedPos: ["RB"] },
+      { key: "WR1", label: "WR1", allowedPos: ["WR"] },
+      { key: "WR2", label: "WR2", allowedPos: ["WR"] },
+      { key: "TE", label: "TE", allowedPos: ["TE"] },
+      { key: "FLEX", label: "FLEX (RB/WR/TE)", allowedPos: ["RB", "WR", "TE"] }
+    ];
+
+    const PLAYERS = [
+      { id: 1, name: "Josh Allen", pos: "QB", team: "BUF", div: "AFC East", conf: "AFC", traits: ["rush_qb", "first_round", "mvp_caliber"], labels: ["Rushing QB", "1st Rounder", "MVP Tier"], ppr: { 2025: 382.4, 2024: 389.6, 2023: 392.6 } },
+      { id: 2, name: "Lamar Jackson", pos: "QB", team: "BAL", div: "AFC North", conf: "AFC", traits: ["rush_qb", "first_round", "mvp_caliber"], labels: ["Rushing QB", "1st Rounder", "MVP Tier"], ppr: { 2025: 368.2, 2024: 434.4, 2023: 331.2 } },
+      { id: 3, name: "Joe Burrow", pos: "QB", team: "CIN", div: "AFC North", conf: "AFC", traits: ["first_round", "pocket_passer"], labels: ["1st Rounder", "Pass-First"], ppr: { 2025: 344.0, 2024: 372.8, 2023: 158.4 } },
+      { id: 4, name: "Jalen Hurts", pos: "QB", team: "PHI", div: "NFC East", conf: "NFC", traits: ["rush_qb", "day_two_pick"], labels: ["Rushing QB", "Day 2 Pick"], ppr: { 2025: 336.5, 2024: 325.2, 2023: 356.8 } },
+      { id: 5, name: "Patrick Mahomes", pos: "QB", team: "KC", div: "AFC West", conf: "AFC", traits: ["first_round", "mvp_caliber"], labels: ["1st Rounder", "MVP Tier"], ppr: { 2025: 318.0, 2024: 292.5, 2023: 280.2 } },
+      { id: 6, name: "Baker Mayfield", pos: "QB", team: "TB", div: "NFC South", conf: "NFC", traits: ["first_round", "pocket_passer"], labels: ["1st Rounder", "Pass-First"], ppr: { 2025: 312.8, 2024: 341.2, 2023: 264.5 } },
+      { id: 7, name: "Jared Goff", pos: "QB", team: "DET", div: "NFC North", conf: "NFC", traits: ["first_round", "pocket_passer"], labels: ["1st Rounder", "Pass-First"], ppr: { 2025: 296.4, 2024: 308.1, 2023: 281.0 } },
+      { id: 8, name: "Jayden Daniels", pos: "QB", team: "WAS", div: "NFC East", conf: "NFC", traits: ["rush_qb", "first_round"], labels: ["Rushing QB", "1st Rounder"], ppr: { 2025: 351.0, 2024: 338.9, 2023: 0.0 } },
+
+      { id: 9, name: "Jahmyr Gibbs", pos: "RB", team: "DET", div: "NFC North", conf: "NFC", traits: ["first_round", "receiving_back"], labels: ["1st Rounder", "Pass-Catching RB"], ppr: { 2025: 342.8, 2024: 310.9, 2023: 242.1 } },
+      { id: 10, name: "Saquon Barkley", pos: "RB", team: "PHI", div: "NFC East", conf: "NFC", traits: ["first_round", "workhorse"], labels: ["1st Rounder", "Workhorse"], ppr: { 2025: 298.4, 2024: 355.3, 2023: 222.5 } },
+      { id: 11, name: "Christian McCaffrey", pos: "RB", team: "SF", div: "NFC West", conf: "NFC", traits: ["first_round", "receiving_back", "workhorse"], labels: ["1st Rounder", "Pass-Catching RB", "Workhorse"], ppr: { 2025: 274.6, 2024: 56.2, 2023: 391.3 } },
+      { id: 12, name: "Bijan Robinson", pos: "RB", team: "ATL", div: "NFC South", conf: "NFC", traits: ["first_round", "receiving_back", "workhorse"], labels: ["1st Rounder", "Pass-Catching RB", "Workhorse"], ppr: { 2025: 319.5, 2024: 343.7, 2023: 246.3 } },
+      { id: 13, name: "Derrick Henry", pos: "RB", team: "BAL", div: "AFC North", conf: "AFC", traits: ["day_two_pick", "workhorse"], labels: ["Day 2 Pick", "Workhorse"], ppr: { 2025: 289.2, 2024: 330.4, 2023: 246.7 } },
+      { id: 14, name: "De'Von Achane", pos: "RB", team: "MIA", div: "AFC East", conf: "AFC", traits: ["day_two_pick", "receiving_back"], labels: ["Day 2 Pick", "Pass-Catching RB"], ppr: { 2025: 304.1, 2024: 291.0, 2023: 162.8 } },
+      { id: 15, name: "Breece Hall", pos: "RB", team: "NYJ", div: "AFC East", conf: "AFC", traits: ["day_two_pick", "receiving_back"], labels: ["Day 2 Pick", "Pass-Catching RB"], ppr: { 2025: 248.3, 2024: 254.6, 2023: 290.5 } },
+      { id: 16, name: "Kyren Williams", pos: "RB", team: "LAR", div: "NFC West", conf: "NFC", traits: ["day_three_pick", "workhorse"], labels: ["Day 3 Pick", "Workhorse"], ppr: { 2025: 267.0, 2024: 279.8, 2023: 249.5 } },
+      { id: 17, name: "James Cook", pos: "RB", team: "BUF", div: "AFC East", conf: "AFC", traits: ["day_two_pick", "workhorse"], labels: ["Day 2 Pick", "Workhorse"], ppr: { 2025: 261.4, 2024: 251.9, 2023: 205.6 } },
+
+      { id: 18, name: "Ja'Marr Chase", pos: "WR", team: "CIN", div: "AFC North", conf: "AFC", traits: ["first_round", "alpha_wr"], labels: ["1st Rounder", "Alpha WR1"], ppr: { 2025: 356.7, 2024: 403.0, 2023: 262.7 } },
+      { id: 19, name: "CeeDee Lamb", pos: "WR", team: "DAL", div: "NFC East", conf: "NFC", traits: ["first_round", "alpha_wr"], labels: ["1st Rounder", "Alpha WR1"], ppr: { 2025: 312.4, 2024: 295.4, 2023: 403.2 } },
+      { id: 20, name: "Amon-Ra St. Brown", pos: "WR", team: "DET", div: "NFC North", conf: "NFC", traits: ["day_three_pick", "alpha_wr", "slot_ace"], labels: ["Day 3 Pick", "Alpha WR1", "High-Volume PPR"], ppr: { 2025: 328.9, 2024: 345.3, 2023: 330.9 } },
+      { id: 21, name: "Justin Jefferson", pos: "WR", team: "MIN", div: "NFC North", conf: "NFC", traits: ["first_round", "alpha_wr"], labels: ["1st Rounder", "Alpha WR1"], ppr: { 2025: 315.2, 2024: 326.8, 2023: 178.4 } },
+      { id: 22, name: "Puka Nacua", pos: "WR", team: "LAR", div: "NFC West", conf: "NFC", traits: ["day_three_pick", "slot_ace"], labels: ["Day 3 Pick", "High-Volume PPR"], ppr: { 2025: 334.6, 2024: 221.3, 2023: 298.5 } },
+      { id: 23, name: "Jaxon Smith-Njigba", pos: "WR", team: "SEA", div: "NFC West", conf: "NFC", traits: ["first_round", "slot_ace"], labels: ["1st Rounder", "High-Volume PPR"], ppr: { 2025: 341.0, 2024: 241.5, 2023: 119.4 } },
+      { id: 24, name: "Tyreek Hill", pos: "WR", team: "MIA", div: "AFC East", conf: "AFC", traits: ["day_three_pick", "alpha_wr"], labels: ["Day 3 Pick", "Alpha WR1"], ppr: { 2025: 242.5, 2024: 215.2, 2023: 376.4 } },
+      { id: 25, name: "Nico Collins", pos: "WR", team: "HOU", div: "AFC South", conf: "AFC", traits: ["day_two_pick", "alpha_wr"], labels: ["Day 2 Pick", "Alpha WR1"], ppr: { 2025: 279.3, 2024: 214.6, 2023: 212.8 } },
+      { id: 26, name: "Malik Nabers", pos: "WR", team: "NYG", div: "NFC East", conf: "NFC", traits: ["first_round", "slot_ace"], labels: ["1st Rounder", "High-Volume PPR"], ppr: { 2025: 294.1, 2024: 256.7, 2023: 0.0 } },
+
+      { id: 27, name: "Brock Bowers", pos: "TE", team: "LV", div: "AFC West", conf: "AFC", traits: ["first_round", "slot_ace"], labels: ["1st Rounder", "High-Volume PPR"], ppr: { 2025: 276.8, 2024: 262.7, 2023: 0.0 } },
+      { id: 28, name: "Trey McBride", pos: "TE", team: "ARI", div: "NFC West", conf: "NFC", traits: ["day_two_pick", "slot_ace"], labels: ["Day 2 Pick", "High-Volume PPR"], ppr: { 2025: 258.4, 2024: 246.1, 2023: 178.5 } },
+      { id: 29, name: "Sam LaPorta", pos: "TE", team: "DET", div: "NFC North", conf: "NFC", traits: ["day_two_pick"], labels: ["Day 2 Pick"], ppr: { 2025: 204.2, 2024: 185.6, 2023: 239.3 } },
+      { id: 30, name: "George Kittle", pos: "TE", team: "SF", div: "NFC West", conf: "NFC", traits: ["day_three_pick"], labels: ["Day 3 Pick"], ppr: { 2025: 218.5, 2024: 234.2, 2023: 191.4 } },
+      { id: 31, name: "Travis Kelce", pos: "TE", team: "KC", div: "AFC West", conf: "AFC", traits: ["day_two_pick", "slot_ace"], labels: ["Day 2 Pick", "High-Volume PPR"], ppr: { 2025: 176.3, 2024: 189.4, 2023: 224.6 } }
+    ];
+
+    const PROMPT_POOL = [
+      { id: "nfc", text: "Plays for an NFC team", check: p => p.conf === "NFC" },
+      { id: "afc", text: "Plays for an AFC team", check: p => p.conf === "AFC" },
+      { id: "nfc_north", text: "Plays in the NFC North", check: p => p.div === "NFC North" },
+      { id: "nfc_west", text: "Plays in the NFC West", check: p => p.div === "NFC West" },
+      { id: "afc_east", text: "Plays in the AFC East", check: p => p.div === "AFC East" },
+      { id: "first_round", text: "Drafted in Round 1 of the NFL Draft", check: p => p.traits.includes("first_round") },
+      { id: "day_two", text: "Drafted on Day 2 (Rounds 2–3)", check: p => p.traits.includes("day_two_pick") },
+      { id: "day_three", text: "Drafted on Day 3 (Rounds 4–7)", check: p => p.traits.includes("day_three_pick") },
+      { id: "high_vol", text: "High-volume / pass-catching / rushing upside tag", check: p => p.traits.some(t => ["receiving_back", "slot_ace", "rush_qb", "workhorse", "alpha_wr"].includes(t)) }
+    ];
+
+    let selectedYear = "2025";
+    let roundIndex = 0;
+    let draftedIds = new Set();
+    let userRoster = Array(POSITION_ORDER.length).fill(null);
+    let cpuRoster = Array(POSITION_ORDER.length).fill(null);
+    let currentPrompts = [];
+    let draftComplete = false;
+
+    const seasonSelect = document.getElementById("season-select");
+    seasonSelect.addEventListener("change", () => initDraft());
+
+    function pickPromptForRound(slotConfig, availablePlayers) {
+      const shuffled = [...PROMPT_POOL].sort(() => Math.random() - 0.5);
+      for (const pr of shuffled) {
+        const matches = availablePlayers.filter(p => slotConfig.allowedPos.includes(p.pos) && pr.check(p));
+        if (matches.length >= 2) return pr;
+      }
+      for (const pr of shuffled) {
+        const matches = availablePlayers.filter(p => slotConfig.allowedPos.includes(p.pos) && pr.check(p));
+        if (matches.length >= 1) return pr;
+      }
+      return { id: "any", text: "Any eligible player for this slot", check: () => true };
+    }
+
+    function initDraft() {
+      selectedYear = seasonSelect.value;
+      roundIndex = 0;
+      draftedIds = new Set();
+      userRoster = Array(POSITION_ORDER.length).fill(null);
+      cpuRoster = Array(POSITION_ORDER.length).fill(null);
+      draftComplete = false;
+
+      document.getElementById("year-display").textContent = `${selectedYear} PPR`;
+      document.getElementById("result-banner").classList.remove("show");
+
+      currentPrompts = POSITION_ORDER.map(slot => {
+        const basePool = PLAYERS.filter(p => slot.allowedPos.includes(p.pos));
+        return pickPromptForRound(slot, basePool);
+      });
+
+      renderAll();
+    }
+
+    function isPlayerEligibleForCurrentRound(player) {
+      if (draftComplete || draftedIds.has(player.id)) return false;
+      const slot = POSITION_ORDER[roundIndex];
+      const prompt = currentPrompts[roundIndex];
+      return slot.allowedPos.includes(player.pos) && prompt.check(player);
+    }
+
+    function selectPlayerForRound(playerId) {
+      if (draftComplete) return;
+      const player = PLAYERS.find(p => p.id === playerId);
+      if (!player || !isPlayerEligibleForCurrentRound(player)) return;
+
+      userRoster[roundIndex] = player;
+      draftedIds.add(player.id);
+
+      const slot = POSITION_ORDER[roundIndex];
+      const prompt = currentPrompts[roundIndex];
+      const cpuCandidates = PLAYERS
+        .filter(p => !draftedIds.has(p.id) && slot.allowedPos.includes(p.pos) && prompt.check(p))
+        .sort((a, b) => (b.ppr[selectedYear] || 0) - (a.ppr[selectedYear] || 0));
+
+      if (cpuCandidates.length > 0) {
+        cpuRoster[roundIndex] = cpuCandidates[0];
+        draftedIds.add(cpuCandidates[0].id);
+      }
+
+      roundIndex++;
+      if (roundIndex >= POSITION_ORDER.length) {
+        draftComplete = true;
+      }
+
+      renderAll();
+
+      if (draftComplete) {
+        showResults();
+      }
+    }
+
+    function sumRoster(roster) {
+      return roster.reduce((sum, p) => sum + (p ? (p.ppr[selectedYear] || 0) : 0), 0);
+    }
+
+    function renderPromptHeader() {
+      const slotLabelEl = document.getElementById("prompt-slot-label");
+      const ruleEl = document.getElementById("prompt-rule-text");
+      const subEl = document.getElementById("prompt-sub-text");
+
+      if (draftComplete) {
+        slotLabelEl.textContent = "All 7 Positional Rounds Complete";
+        ruleEl.textContent = `Final ${selectedYear} PPR Lineup Comparison`;
+        subEl.textContent = "Every slot (QB, RB1, RB2, WR1, WR2, TE, FLEX) has been filled.";
+        return;
+      }
+
+      const slot = POSITION_ORDER[roundIndex];
+      const prompt = currentPrompts[roundIndex];
+      slotLabelEl.textContent = `Round ${roundIndex + 1} of ${POSITION_ORDER.length} · Draft Slot: ${slot.label}`;
+      ruleEl.textContent = `Prompt: ${prompt.text}`;
+      subEl.textContent = `Must be ${slot.allowedPos.join(" / ")} and match the prompt above.`;
+    }
+
+    function renderPlayerBoard() {
+      const listEl = document.getElementById("player-list");
+      const matchCountEl = document.getElementById("match-count");
+      listEl.innerHTML = "";
+
+      if (draftComplete) {
+        matchCountEl.textContent = "Draft finished";
+        listEl.innerHTML = `<div style="color: var(--text-muted); padding: 12px;">Start a new draft or switch the season year to play again.</div>`;
+        return;
+      }
+
+      const slot = POSITION_ORDER[roundIndex];
+      const eligible = PLAYERS
+        .filter(p => !draftedIds.has(p.id) && slot.allowedPos.includes(p.pos) && currentPrompts[roundIndex].check(p))
+        .sort((a, b) => (b.ppr[selectedYear] || 0) - (a.ppr[selectedYear] || 0));
+
+      const otherSlotPool = PLAYERS
+        .filter(p => !draftedIds.has(p.id) && !eligible.some(e => e.id === p.id))
+        .sort((a, b) => (b.ppr[selectedYear] || 0) - (a.ppr[selectedYear] || 0));
+
+      matchCountEl.textContent = `${eligible.length} matching ${slot.key} options`;
+
+      const ordered = [...eligible, ...otherSlotPool];
+      ordered.forEach(player => {
+        const canPick = eligible.some(e => e.id === player.id);
+        const pts = (player.ppr[selectedYear] || 0).toFixed(1);
+        const row = document.createElement("div");
+        row.className = `player-row ${canPick ? "" : "ineligible"}`;
+
+        row.innerHTML = `
+          <div class="player-meta">
+            <span class="pos-pill">${player.pos}</span>
+            <div>
+              <div class="player-name">${player.name}</div>
+              <div class="player-sub">${player.team} (${player.div}) · ${selectedYear} PPR: <strong style="color: var(--gold)">${pts}</strong></div>
+              <div>${player.labels.map(lbl => `<span class="tag-chip">${lbl}</span>`).join("")}</div>
+            </div>
+          </div>
+          <button class="draft-btn" ${canPick ? "" : "disabled"} onclick="selectPlayerForRound(${player.id})">
+            ${canPick ? "Draft" : "No Match"}
+          </button>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderLineup(roster, listId, topTotalId, bottomTotalId) {
+      const container = document.getElementById(listId);
+      const total = sumRoster(roster).toFixed(1);
+      document.getElementById(topTotalId).textContent = `${total} PTS`;
+      document.getElementById(bottomTotalId).textContent = `${total} PTS`;
+
+      container.innerHTML = "";
+      POSITION_ORDER.forEach((slot, idx) => {
+        const player = roster[idx];
+        const isCurrent = !draftComplete && idx === roundIndex;
+        const div = document.createElement("div");
+        div.className = `slot-item ${player ? "filled" : ""} ${isCurrent ? "active-slot" : ""}`;
+
+        if (player) {
+          const pts = (player.ppr[selectedYear] || 0).toFixed(1);
+          div.innerHTML = `
+            <span><strong>${slot.label}</strong> · ${player.name} (${player.pos}, ${player.team})</span>
+            <span class="points-badge">${pts}</span>
+          `;
+        } else {
+          div.innerHTML = `
+            <span style="color: ${isCurrent ? "var(--gold)" : "var(--text-muted)"}">
+              <strong>${slot.label}</strong> · ${isCurrent ? "Active Pick — " + currentPrompts[idx].text : "Upcoming"}
+            </span>
+            <span style="color: var(--text-muted)">—</span>
+          `;
+        }
+        container.appendChild(div);
+      });
+    }
+
+    function renderAll() {
+      renderPromptHeader();
+      renderPlayerBoard();
+      renderLineup(userRoster, "user-roster", "user-total", "user-total-bottom");
+      renderLineup(cpuRoster, "cpu-roster", "cpu-total", "cpu-total-bottom");
+    }
+
+    function showResults() {
+      const userPts = sumRoster(userRoster);
+      const cpuPts = sumRoster(cpuRoster);
+      const banner = document.getElementById("result-banner");
+      const headline = document.getElementById("winner-headline");
+      const detail = document.getElementById("winner-detail");
+
+      if (userPts > cpuPts) {
+        headline.textContent = `🏆 You Win the ${selectedYear} Prompt Draft!`;
+      } else if (cpuPts > userPts) {
+        headline.textContent = `🤖 CPU Rival Wins the ${selectedYear} Prompt Draft`;
+      } else {
+        headline.textContent = `🤝 Tie Score in ${selectedYear} PPR!`;
+      }
+
+      detail.textContent = `Your 7-Player Total: ${userPts.toFixed(1)} PPR pts vs. CPU Total: ${cpuPts.toFixed(1)} PPR pts`;
+      banner.classList.add("show");
+    }
+
+    initDraft();
+  </script>
+</body>
+</html>
